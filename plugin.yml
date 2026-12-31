@@ -1,0 +1,20 @@
+name: StoneSMP
+version: "1.5"
+main: me.stonesmp.StoneSMP
+api-version: "26.3"
+commands:
+  relic:
+    usage: "/relic <player> <cleaver|fist|ember|frostbow|cloak|gauntlet>"
+    permission: stonesmp.admin
+  ruin:
+    usage: "/ruin <shrine|tower|altar|forge|crypt>"
+    permission: stonesmp.admin
+  dungeon:
+    usage: "/dungeon <build|locate> <butcher|giant|knight|witch|phantom|god>"
+    permission: stonesmp.admin
+  stone:
+    description: Set or clear a player's stone
+    usage: "/stone <player> <space|time|power|mind|reality|soul|none|spin>"
+    permission: stonesmp.admin
+permissions:
+  stonesmp.admin: { default: op }
