@@ -1,4 +1,6 @@
-package me.stonesmp;
+package me.kinetix.dungeons;
+
+import me.kinetix.stones.KinetixStones;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -23,7 +25,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
-final class Dungeons implements CommandExecutor, Listener {
+public final class Dungeons implements CommandExecutor, Listener {
 
     enum Boss {
         BUTCHER("The Butcher", EntityType.VINDICATOR, 300, 2, Material.NETHERITE_AXE, Material.NETHER_BRICKS),
@@ -39,13 +41,13 @@ final class Dungeons implements CommandExecutor, Listener {
         }
     }
 
-    private final StoneSMP plugin;
+    private final KinetixStones plugin;
     private final NamespacedKey bossKey, heartKey, dungeonKey, captiveKey;
     private final Map<Boss, LivingEntity> alive = new EnumMap<>(Boss.class);
     private final Map<UUID, Boss> lastDungeon = new HashMap<>();
     private int seconds;
 
-    Dungeons(StoneSMP plugin) {
+    public Dungeons(KinetixStones plugin) {
         this.plugin = plugin;
         bossKey = new NamespacedKey(plugin, "boss");
         heartKey = new NamespacedKey(plugin, "heart_piece");
@@ -60,11 +62,47 @@ final class Dungeons implements CommandExecutor, Listener {
             }
         }
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 20, 20);
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickBossAuras, 0, 3);
     }
 
     // Persistent boss entities are left in the world on shutdown and reattached on startup.
-    void clear() { alive.clear(); }
+    public void clear() { alive.clear(); }
     private Location center(Boss b) { return plugin.getConfig().getLocation("dungeons." + b.name()); }
+
+    private void tickBossAuras() {
+        for (Map.Entry<Boss, LivingEntity> entry : alive.entrySet()) {
+            Boss boss = entry.getKey();
+            LivingEntity entity = entry.getValue();
+            if (entity == null || !entity.isValid() || entity.isDead()) continue;
+            Location base = entity.getLocation().add(0, .15, 0);
+            long tick = entity.getWorld().getGameTime();
+            Particle particle = switch (boss) {
+                case BUTCHER -> Particle.DAMAGE_INDICATOR;
+                case GIANT -> Particle.SNOWFLAKE;
+                case KNIGHT -> Particle.FLAME;
+                case WITCH -> Particle.SNOWFLAKE;
+                case PHANTOM -> Particle.REVERSE_PORTAL;
+                case GOD -> Particle.SOUL_FIRE_FLAME;
+            };
+            for (int i = 0; i < (boss == Boss.GOD ? 14 : 9); i++) {
+                double angle = tick * .09 + (Math.PI * 2 * i / (boss == Boss.GOD ? 14.0 : 9.0));
+                double radius = boss == Boss.GOD ? 1.15 : .72;
+                Location point = base.clone().add(Math.cos(angle) * radius, .35 + Math.sin(tick * .12 + i) * .65,
+                        Math.sin(angle) * radius);
+                entity.getWorld().spawnParticle(particle, point, 1, .02, .02, .02, .01);
+            }
+            if (tick % 12 == 0) {
+                entity.getWorld().spawnParticle(Particle.END_ROD, base.clone().add(0, 1.5, 0),
+                        boss == Boss.GOD ? 5 : 2, .35, .55, .35, .015);
+            }
+        }
+    }
+
+    private void bossBurst(LivingEntity e, Particle particle, int count, double spread) {
+        Location at = e.getLocation().add(0, 1, 0);
+        e.getWorld().spawnParticle(particle, at, count, spread, spread, spread, .08);
+        e.getWorld().spawnParticle(Particle.END_ROD, at, Math.max(4, count / 5), spread * .7, spread, spread * .7, .025);
+    }
 
     private void tick() {
         seconds++;
@@ -101,6 +139,15 @@ final class Dungeons implements CommandExecutor, Listener {
         e.customName(Component.text(b.title, b == Boss.GOD ? NamedTextColor.DARK_RED : NamedTextColor.RED));
         e.setCustomNameVisible(true);
         alive.put(b, e);
+        Particle arrival = switch (b) {
+            case BUTCHER -> Particle.DAMAGE_INDICATOR;
+            case GIANT, WITCH -> Particle.SNOWFLAKE;
+            case KNIGHT -> Particle.FLAME;
+            case PHANTOM -> Particle.REVERSE_PORTAL;
+            case GOD -> Particle.SOUL_FIRE_FLAME;
+        };
+        bossBurst(e, arrival, b == Boss.GOD ? 150 : 75, b == Boss.GOD ? 1.8 : 1.0);
+        e.getWorld().playSound(e.getLocation(), Sound.ENTITY_WITHER_SPAWN, b == Boss.GOD ? 1.5f : .8f, b == Boss.GOD ? .65f : 1.15f);
         return e;
     }
 
@@ -114,16 +161,27 @@ final class Dungeons implements CommandExecutor, Listener {
                 .min(Comparator.comparingDouble(p -> p.getLocation().distanceSquared(e.getLocation()))).orElse(null);
         if (t == null) return;
         if (e instanceof Mob m) m.setTarget(t);
+        Particle warning = switch (b) {
+            case BUTCHER -> Particle.CRIT;
+            case GIANT, WITCH -> Particle.SNOWFLAKE;
+            case KNIGHT -> Particle.FLAME;
+            case PHANTOM -> Particle.REVERSE_PORTAL;
+            case GOD -> Particle.SOUL;
+        };
+        bossBurst(e, warning, b == Boss.GOD ? 35 : 16, .45);
         switch (b) {
             case BUTCHER -> {
                 Vector v = t.getLocation().toVector().subtract(e.getLocation().toVector());
                 if (v.lengthSquared() > 1) e.setVelocity(v.normalize().multiply(1.25).setY(0.55));
+                bossBurst(e, Particle.DAMAGE_INDICATOR, 24, .5);
             }
-            case GIANT -> slam(e, 1.05, 7);
-            case KNIGHT -> fire(e, t);
-            case WITCH -> { t.setVelocity(new Vector(0, 1.15, 0)); freeze(t); }
-            case PHANTOM -> { blinkBehind(e, t); strikeAndLaunch(e, t, 1.7); }
+            case GIANT -> { bossBurst(e, Particle.SNOWFLAKE, 65, 1.1); slam(e, 1.05, 7); }
+            case KNIGHT -> { bossBurst(e, Particle.FLAME, 32, .45); fire(e, t); }
+            case WITCH -> { bossBurst(e, Particle.SNOWFLAKE, 55, .8); t.setVelocity(new Vector(0, 1.15, 0)); freeze(t); }
+            case PHANTOM -> { bossBurst(e, Particle.REVERSE_PORTAL, 55, .8); blinkBehind(e, t); strikeAndLaunch(e, t, 1.7); }
             case GOD -> {
+                bossBurst(e, Particle.SOUL_FIRE_FLAME, 70, 1.0);
+                e.getWorld().playSound(e.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.3f, .55f);
                 switch (ThreadLocalRandom.current().nextInt(6)) {
                     case 0 -> { // Space: lock on, teleport behind, strike, launch 10-15 blocks
                         blinkBehind(e, t);
@@ -183,6 +241,8 @@ final class Dungeons implements CommandExecutor, Listener {
     }
     private void slam(LivingEntity e, double lift, double radius) {
         e.getWorld().spawnParticle(Particle.EXPLOSION, e.getLocation(), 2, 1, .2, 1, .1);
+        e.getWorld().spawnParticle(Particle.CLOUD, e.getLocation(), 45, radius / 5, .15, radius / 5, .12);
+        e.getWorld().spawnParticle(Particle.CRIT, e.getLocation().add(0, .2, 0), 55, radius / 4, .2, radius / 4, .22);
         for (Player p : e.getLocation().getNearbyPlayers(radius)) {
             p.damage(7, e);
             Vector away = p.getLocation().toVector().subtract(e.getLocation().toVector()).setY(0).normalize();
@@ -211,16 +271,21 @@ final class Dungeons implements CommandExecutor, Listener {
         if (id == null) return;
         Boss b = Boss.valueOf(id);
         alive.remove(b);
+        Particle deathParticle = b == Boss.GOD ? Particle.SOUL_FIRE_FLAME : b == Boss.GIANT || b == Boss.WITCH
+                ? Particle.SNOWFLAKE : b == Boss.KNIGHT ? Particle.FLAME : Particle.TOTEM_OF_UNDYING;
+        e.getWorld().spawnParticle(deathParticle, e.getLocation().add(0, 1, 0), b == Boss.GOD ? 220 : 100, 1.3, 1.5, 1.3, .16);
+        e.getWorld().spawnParticle(Particle.FIREWORK, e.getLocation().add(0, 1, 0), 55, .8, 1, .8, .18);
+        e.getWorld().playSound(e.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.4f, .75f);
         e.getDrops().clear();
         if (b == Boss.GOD) {
             e.getDrops().add(plugin.godStone());
-            e.getDrops().add(plugin.items.create(Items.Relic.GAUNTLET));
+            e.getDrops().add(plugin.relicItem(5));
         } else {
             if (!plugin.getConfig().getBoolean("heart_piece_dropped." + b.name(), false)) {
                 e.getDrops().add(heartPiece(b));
                 plugin.getConfig().set("heart_piece_dropped." + b.name(), true);
             }
-            e.getDrops().add(plugin.items.create(Items.Relic.values()[b.ordinal()]));
+            e.getDrops().add(plugin.relicItem(b.ordinal()));
         }
         plugin.getConfig().set("ready." + b.name(), System.currentTimeMillis() + 30 * 60_000L);
         plugin.saveConfig();

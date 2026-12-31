@@ -1,1 +1,1 @@
-rootProject.name = "StoneSMP"
+rootProject.name = "KinetixSMP"

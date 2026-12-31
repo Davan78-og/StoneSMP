@@ -1,6 +1,7 @@
 package me.kinetix.stones;
 
 import java.time.Duration;
+import me.kinetix.dungeons.Dungeons;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.text.Component;
@@ -51,6 +52,7 @@ public final class KinetixStones extends JavaPlugin implements Listener {
     private NamespacedKey stoneKey, spunKey, itemKey, soulKey, heldKey, selectedKey;
     
     Items items;
+    private Dungeons dungeons;
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<UUID, Deque<Snapshot>> history = new HashMap<>();
     private final Set<UUID> spinning = new HashSet<>();
@@ -63,6 +65,7 @@ public final class KinetixStones extends JavaPlugin implements Listener {
     public void onEnable() {
         getConfig().addDefault("resource-pack.url", "");
         getConfig().addDefault("resource-pack.sha1", "");
+        getConfig().addDefault("heart_pieces", List.of());
         getConfig().options().copyDefaults(true);
         saveConfig();
         stoneKey = new NamespacedKey(this, "stone");
@@ -75,6 +78,9 @@ public final class KinetixStones extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(items, this);
         getCommand("relic").setExecutor(items);
         getCommand("ruin").setExecutor(items);
+        dungeons = new Dungeons(this);
+        getServer().getPluginManager().registerEvents(dungeons, this);
+        getCommand("dungeon").setExecutor(dungeons);
         getServer().getPluginManager().registerEvents(this, this);
         for (Stone s : Stone.values()) addRecipe(s);
         // 5 seconds of history for the Time stone (20 samples, 5 ticks apart)
@@ -94,6 +100,7 @@ public final class KinetixStones extends JavaPlugin implements Listener {
     public void onDisable() {
         new ArrayList<>(hidden.values()).forEach(Runnable::run);
         getServer().getOnlinePlayers().forEach(this::clearSoul);
+        if (dungeons != null) dungeons.clear();
     }
 
     private void tickHeldAuras() {
@@ -521,5 +528,33 @@ public final class KinetixStones extends JavaPlugin implements Listener {
             }
         }
         return true;
+    }
+
+    public ItemStack godStone() {
+        ItemStack item = new ItemStack(Material.NETHER_STAR);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Component.text("GOD STONE", NamedTextColor.WHITE));
+        meta.setCustomModelData(107);
+        meta.lore(List.of(Component.text("Right-click to absorb all 6 powers")));
+        meta.getPersistentDataContainer().set(itemKey, PersistentDataType.STRING, "GOD");
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    public ItemStack relicItem(int index) {
+        Material[] materials = {Material.NETHERITE_AXE, Material.MACE, Material.NETHERITE_SWORD, Material.BOW, Material.NETHERITE_CHESTPLATE, Material.BREEZE_ROD};
+        String[] names = {"Butcher's Cleaver", "Giant's Fist", "Ember Blade", "Frostbite Bow", "Phantom Cloak", "God's Gauntlet"};
+        String[] lore = {"Kills give you 5s of Strength", "Hits launch nearby players", "Right-click to shoot a fireball", "Arrows freeze their target", "Speed burst at low health", "A relic of the final boss"};
+        String[] keys = {"CLEAVER", "FIST", "EMBER", "FROSTBOW", "CLOAK", "GAUNTLET"};
+        int i = Math.max(0, Math.min(index, materials.length - 1));
+        ItemStack item = new ItemStack(materials[i]);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Component.text(names[i], NamedTextColor.LIGHT_PURPLE));
+        meta.setCustomModelData(201 + i);
+        meta.lore(List.of(Component.text(lore[i])));
+        meta.setUnbreakable(true);
+        meta.getPersistentDataContainer().set(new NamespacedKey(this, "relic"), PersistentDataType.STRING, keys[i]);
+        item.setItemMeta(meta);
+        return item;
     }
 }

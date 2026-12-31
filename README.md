@@ -1,27 +1,29 @@
-# StoneSMP 2.0
+# Kinetix SMP 2.3.0 — Single Plugin
 
-StoneSMP 2.0 source project for Paper 26.3 / Java 25.
+This is the combined Kinetix SMP plugin. It builds **one JAR** containing the Infinity Stones, stone wheel and abilities, custom relics, ruins, dungeons, bosses, Heart Pieces and boss effects.
 
-## Build
+## Build with GitHub Actions
+1. Upload the contents of this folder to the root of your GitHub repository (replace the old split-plugin project files).
+2. Commit and push to the `main` branch.
+3. Open **Actions** and wait for the `Build Kinetix SMP` workflow.
+4. Download the artifact named `KinetixSMP-2.3.0-Paper-...`. It contains one `KinetixSMP-2.3.0.jar` file.
 
-Run `gradle build` with Java 25 and Gradle 9.1 or newer. The JAR is written to `build/libs/`.
+The workflow builds against Paper API 26.2 and 26.3 using Java 25.
 
-## Dungeon setup
+## Install
+- Back up your world first.
+- Remove the old StoneSMP, KinetixStones and KinetixDungeons JARs from the server's `plugins` folder.
+- Put **only** `KinetixSMP-2.3.0.jar` in `plugins` and restart the server.
+- Test on a copy/staging server before using it on your main world.
+- Keep the matching resource pack for your Minecraft client version separate; the resource pack is not a plugin JAR.
 
-1. Install the JAR on the Paper server and restart.
-2. An operator stands at the desired boss-room centre and runs `/dungeon build <boss>` for each of `butcher`, `giant`, `knight`, `witch`, `phantom`, and `god`.
-3. Each dungeon is unique and can only be built once. Its entrance is 60 blocks behind the boss-room centre.
-4. An operator runs `/dungeon key`, then right-clicks the relevant dungeon entrance with the Dungeon Master Key. The dungeon becomes public to all players.
-5. The five lower bosses each drop one unique Heart Piece. Place all five at the lodestone altar in the God dungeon to awaken THE GOD.
+## Commands
+- `/stone <player> <space|time|power|mind|reality|soul|none|spin>`
+- `/relic <player> <item>`
+- `/ruin <type>`
+- `/dungeon <key|build|locate> [boss]`
 
-The dungeons contain persistent named captives, multi-room corridors, loot chests and occasional intentionally empty chests. Captive mobs do not naturally despawn and are not automatically respawned if defeated.
+Admin commands require operator permission through `kinetixsmp.admin`.
 
-## Resource pack
-
-Use the generated `StoneSMP-ResourcePack.zip` from the GitHub Actions build artifact, or zip the contents of the `resource-pack/` folder. Host it at a direct HTTPS URL, then set `resource-pack.url` and `resource-pack.sha1` in `plugins/StoneSMP/config.yml`. The plugin sends the pack when players join. Players must accept it to see the custom item textures.
-
-The resource pack uses legacy CustomModelData overrides. Confirm that the exact Minecraft client version used with Paper 26.3 accepts this pack format. Custom inventory textures are included; custom entity meshes are not. Bosses and captives currently use scaled/equipped vanilla entity models with custom names, particles and abilities.
-
-## Important limitation
-
-The additional structures and dungeon systems are implemented in the plugin. True custom biome terrain generation is not included in this build: it needs a version-matched world-generation datapack or a compatible custom world generator. Do not advertise the six biome concepts as generated biomes until that is installed and tested.
+## Honest test status
+The source has been consolidated into one Gradle project and the archive structure has been checked. It has **not** been compiled or tested on a live Paper server in this environment. A successful GitHub Actions build is still required before installation.

@@ -1,17 +1,26 @@
-name: KinetixStones
-version: 2.2.0
+name: KinetixSMP
+version: 2.3.0
 main: me.kinetix.stones.KinetixStones
 api-version: "26.2"
+description: Infinity Stones, relics, ruins, dungeons and bosses for Kinetix SMP.
 commands:
-  relic:
-    usage: "/relic <player> <item>"
-    permission: kinetixstones.admin
-  ruin:
-    usage: "/ruin <shrine|tower|altar|forge|crypt|prison|arcane_tower|forsaken_mine|cursed_castle|lost_temple|crystal_cavern>"
-    permission: kinetixstones.admin
   stone:
+    description: Manage Infinity Stones
     usage: "/stone <player> <space|time|power|mind|reality|soul|none|spin>"
-    permission: kinetixstones.admin
+    permission: kinetixsmp.admin
+  relic:
+    description: Give a custom relic
+    usage: "/relic <player> <item>"
+    permission: kinetixsmp.admin
+  ruin:
+    description: Build a ruin
+    usage: "/ruin <shrine|tower|altar|forge|crypt|prison|arcane_tower|forsaken_mine|cursed_castle|lost_temple|crystal_cavern>"
+    permission: kinetixsmp.admin
+  dungeon:
+    description: Build, locate or unlock a boss dungeon
+    usage: "/dungeon <key|build|locate> [butcher|giant|knight|witch|phantom|god]"
+    permission: kinetixsmp.admin
 permissions:
-  kinetixstones.admin:
+  kinetixsmp.admin:
+    description: Allows administration of Kinetix SMP features
     default: op
