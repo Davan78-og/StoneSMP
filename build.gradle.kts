@@ -4,6 +4,7 @@ group = "me.kinetix"
 version = "2.3.1"
 
 repositories {
+    mavenCentral()
     maven("https://repo.papermc.io/repository/maven-releases/")
 }
 
