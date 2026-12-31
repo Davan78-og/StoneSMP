@@ -5,6 +5,7 @@ version = "2.3.1"
 
 repositories {
     mavenCentral()
+    maven("https://libraries.minecraft.net/") // Mojang libraries, including Brigadier
     maven("https://repo.papermc.io/repository/maven-releases/")
 }
 
