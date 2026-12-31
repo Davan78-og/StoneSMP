@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/netherite_axe"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 201
+      },
+      "model": "stonesmp:item/butchers_cleaver"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 208
+      },
+      "model": "stonesmp:item/worldbreaker"
+    }
+  ]
+}

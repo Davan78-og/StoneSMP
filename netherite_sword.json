@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/netherite_sword"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 203
+      },
+      "model": "stonesmp:item/ember_blade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 207
+      },
+      "model": "stonesmp:item/void_reaper"
+    }
+  ]
+}

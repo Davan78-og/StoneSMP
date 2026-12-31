@@ -1,16 +1,17 @@
 name: StoneSMP
-version: "1.5"
+version: "2.0.0"
 main: me.stonesmp.StoneSMP
 api-version: "26.3"
 commands:
   relic:
-    usage: "/relic <player> <cleaver|fist|ember|frostbow|cloak|gauntlet>"
+    usage: "/relic <player> <cleaver|fist|ember|frostbow|cloak|gauntlet|void_reaper|worldbreaker|divine_spear|glacier_bow|shadowborn|dominion|chaos_heart|reality_core>"
     permission: stonesmp.admin
   ruin:
-    usage: "/ruin <shrine|tower|altar|forge|crypt>"
+    usage: "/ruin <shrine|tower|altar|forge|crypt|prison|arcane_tower|forsaken_mine|cursed_castle|lost_temple|crystal_cavern>"
     permission: stonesmp.admin
   dungeon:
-    usage: "/dungeon <build|locate> <butcher|giant|knight|witch|phantom|god>"
+    description: Build, locate or unlock one of the six unique dungeons
+    usage: "/dungeon <key|build|locate> [butcher|giant|knight|witch|phantom|god]"
     permission: stonesmp.admin
   stone:
     description: Set or clear a player's stone

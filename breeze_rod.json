@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld_rod",
+  "textures": {
+    "layer0": "minecraft:item/breeze_rod"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 206
+      },
+      "model": "stonesmp:item/god_gauntlet"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/heart_of_the_sea"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 213
+      },
+      "model": "stonesmp:item/chaos_heart"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 301
+      },
+      "model": "stonesmp:item/blood_heart"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 302
+      },
+      "model": "stonesmp:item/frozen_heart"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 303
+      },
+      "model": "stonesmp:item/ember_heart"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 304
+      },
+      "model": "stonesmp:item/crystal_heart"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 305
+      },
+      "model": "stonesmp:item/void_heart"
+    }
+  ]
+}

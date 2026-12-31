@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "pack_format": 46,
+    "supported_formats": {
+      "min_inclusive": 46,
+      "max_inclusive": 999
+    },
+    "description": "StoneSMP 2.0 \u2014 Infinity Relics & Dungeon Artifacts"
+  }
+}

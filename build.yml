@@ -1,4 +1,4 @@
-name: build
+name: StoneSMP 2.0 build
 on: [push, workflow_dispatch]
 jobs:
   jar:
@@ -6,9 +6,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 25 }
+        with:
+          distribution: temurin
+          java-version: 25
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: 9.1.0 }
+        with:
+          gradle-version: 9.1.0
       - run: gradle build
+      - run: cd resource-pack && zip -qr ../build/StoneSMP-ResourcePack.zip .
       - uses: actions/upload-artifact@v4
-        with: { name: StoneSMP, path: build/libs/*.jar }
+        with:
+          name: StoneSMP-2.0-JAR
+          path: build/libs/*.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StoneSMP-2.0-ResourcePack
+          path: build/StoneSMP-ResourcePack.zip

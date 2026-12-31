@@ -10,6 +10,9 @@ import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.ArmorStand;
@@ -51,12 +54,17 @@ public final class StoneSMP extends JavaPlugin implements Listener {
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<UUID, Deque<Snapshot>> history = new HashMap<>();
     private final Set<UUID> spinning = new HashSet<>();
+    private final Map<UUID, BossBar> wheelBars = new HashMap<>();
     private final Map<UUID, Runnable> hidden = new HashMap<>();
 
     record Snapshot(Location loc, double health) {}
 
     @Override
     public void onEnable() {
+        getConfig().addDefault("resource-pack.url", "");
+        getConfig().addDefault("resource-pack.sha1", "");
+        getConfig().options().copyDefaults(true);
+        saveConfig();
         stoneKey = new NamespacedKey(this, "stone");
         spunKey = new NamespacedKey(this, "spun");
         itemKey = new NamespacedKey(this, "item");
@@ -94,6 +102,7 @@ public final class StoneSMP extends JavaPlugin implements Listener {
         ItemStack item = new ItemStack(s.icon);
         ItemMeta m = item.getItemMeta();
         m.displayName(s.label());
+        m.setCustomModelData(101 + s.ordinal());
         m.lore(List.of(Component.text("Right-click to absorb")));
         m.setEnchantmentGlintOverride(true);
         m.getPersistentDataContainer().set(itemKey, PersistentDataType.STRING, s.name());
@@ -117,7 +126,10 @@ public final class StoneSMP extends JavaPlugin implements Listener {
     private void give(Player p, Stone s) {
         p.getPersistentDataContainer().set(stoneKey, PersistentDataType.STRING, s.name());
         p.getPersistentDataContainer().set(spunKey, PersistentDataType.BYTE, (byte) 1);
-        p.showTitle(Title.title(s.label(), Component.text("Sneak + F to use")));
+        p.showTitle(Title.title(
+                Component.text("YOU GOT...", s.color),
+                Component.text("THE " + s.name() + " STONE!", s.color),
+                Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(5), Duration.ofMillis(750))));
         p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
         sync(p);
     }
@@ -132,6 +144,7 @@ public final class StoneSMP extends JavaPlugin implements Listener {
         ItemStack item = new ItemStack(Material.NETHER_STAR);
         ItemMeta m = item.getItemMeta();
         m.displayName(Component.text("GOD STONE", NamedTextColor.WHITE));
+        m.setCustomModelData(107);
         m.lore(List.of(Component.text("Right-click to absorb all 6 powers")));
         m.getPersistentDataContainer().set(itemKey, PersistentDataType.STRING, "GOD");
         item.setItemMeta(m);
@@ -149,6 +162,7 @@ public final class StoneSMP extends JavaPlugin implements Listener {
         ItemStack item = new ItemStack(god ? Material.NETHER_STAR : Stone.valueOf(v).icon);
         ItemMeta m = item.getItemMeta();
         m.displayName(god ? Component.text("GOD STONE: " + stoneOf(p).name(), NamedTextColor.WHITE) : Stone.valueOf(v).label());
+        m.setCustomModelData(god ? 107 : 101 + Stone.valueOf(v).ordinal());
         m.lore(List.of(Component.text(god ? "Right-click to switch power. Sneak + F to use" : "Sneak + F to use")));
         m.setEnchantmentGlintOverride(true);
         m.getPersistentDataContainer().set(heldKey, PersistentDataType.BYTE, (byte) 1);
@@ -186,22 +200,50 @@ public final class StoneSMP extends JavaPlugin implements Listener {
     private void spin(Player p) {
         if (!spinning.add(p.getUniqueId())) return;
         Stone result = Stone.values()[ThreadLocalRandom.current().nextInt(6)];
+        BossBar bar = getServer().createBossBar("INFINITY STONE WHEEL", BarColor.PURPLE, BarStyle.SEGMENTED_10);
+        bar.addPlayer(p);
+        bar.setProgress(1.0);
+        wheelBars.put(p.getUniqueId(), bar);
+        p.showTitle(Title.title(Component.text("THE INFINITY WHEEL", NamedTextColor.LIGHT_PURPLE),
+                Component.text("Your stone is being chosen..."), Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(900), Duration.ofMillis(100))));
         spinStep(p, result, 0);
     }
 
     private void spinStep(Player p, Stone result, int step) {
-        if (!p.isOnline()) { spinning.remove(p.getUniqueId()); return; }
-        if (step == 30) { spinning.remove(p.getUniqueId()); give(p, result); return; }
-        p.showTitle(Title.title(Stone.values()[step % 6].label(), Component.text("Spinning..."),
-                Title.Times.times(Duration.ZERO, Duration.ofSeconds(1), Duration.ZERO)));
+        if (!p.isOnline()) {
+            spinning.remove(p.getUniqueId());
+            BossBar bar = wheelBars.remove(p.getUniqueId()); if (bar != null) bar.removeAll();
+            return;
+        }
+        if (step == 30) {
+            spinning.remove(p.getUniqueId());
+            BossBar bar = wheelBars.remove(p.getUniqueId()); if (bar != null) bar.removeAll();
+            give(p, result);
+            return;
+        }
+        Stone shown = Stone.values()[step % 6];
+        BossBar bar = wheelBars.get(p.getUniqueId());
+        if (bar != null) {
+            bar.setTitle("✦  " + shown.name() + " STONE  ✦  •  THE WHEEL IS SLOWING");
+            bar.setColor(switch (shown) {
+                case SPACE -> BarColor.BLUE; case TIME -> BarColor.GREEN; case POWER -> BarColor.PURPLE;
+                case MIND -> BarColor.YELLOW; case REALITY -> BarColor.RED; case SOUL -> BarColor.WHITE;
+            });
+            bar.setProgress(Math.max(.03, 1.0 - step / 30.0));
+        }
+        p.showTitle(Title.title(shown.label(), Component.text("The wheel is slowing..."),
+                Title.Times.times(Duration.ZERO, Duration.ofMillis(450), Duration.ZERO)));
         p.playSound(p, Sound.UI_BUTTON_CLICK, 0.5f, 1.5f);
-        long delay = 2 + step / 5; // wheel slows down
+        long delay = 2 + step / 5;
         getServer().getScheduler().runTaskLater(this, () -> spinStep(p, result, step + 1), delay);
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
+        String packUrl = getConfig().getString("resource-pack.url", "");
+        String packHash = getConfig().getString("resource-pack.sha1", "");
+        if (packUrl != null && !packUrl.isBlank()) p.setResourcePack(packUrl, packHash == null ? "" : packHash);
         clearSoul(p);
         sync(p);
         for (Stone s : Stone.values()) p.discoverRecipe(new NamespacedKey(this, s.name().toLowerCase()));
@@ -214,6 +256,8 @@ public final class StoneSMP extends JavaPlugin implements Listener {
         Runnable show = hidden.get(e.getPlayer().getUniqueId());
         if (show != null) show.run();
         history.remove(e.getPlayer().getUniqueId());
+        BossBar bar = wheelBars.remove(e.getPlayer().getUniqueId()); if (bar != null) bar.removeAll();
+        spinning.remove(e.getPlayer().getUniqueId());
         clearSoul(e.getPlayer());
     }
 
@@ -268,7 +312,7 @@ public final class StoneSMP extends JavaPlugin implements Listener {
     public void onCraft(PrepareItemCraftEvent e) {
         for (ItemStack i : e.getInventory().getMatrix())
             if (i != null && i.hasItemMeta() && (i.getItemMeta().getPersistentDataContainer().has(itemKey) || isHeld(i)
-                    || i.getItemMeta().getPersistentDataContainer().has(new NamespacedKey(this, "shard"))))
+                    || i.getItemMeta().getPersistentDataContainer().has(new NamespacedKey(this, "heart_piece"))))
                 e.getInventory().setResult(null);
     }
 
