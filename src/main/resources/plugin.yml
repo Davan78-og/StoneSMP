@@ -1,0 +1,11 @@
+name: StoneSMP
+version: "1.0"
+main: me.stonesmp.StoneSMP
+api-version: "26.3"
+commands:
+  stone:
+    description: Set or clear a player's stone
+    usage: "/stone <player> <space|time|power|mind|reality|soul|none|spin>"
+    permission: stonesmp.admin
+permissions:
+  stonesmp.admin: { default: op }
