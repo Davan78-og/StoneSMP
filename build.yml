@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        paper: ["26.2-R0.1-SNAPSHOT", "26.3-R0.1-SNAPSHOT"]
+        paper: ["26.2.build.122-stable"]
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -29,6 +29,6 @@ jobs:
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: KinetixSMP-2.3.0-Paper-${{ matrix.paper }}
+          name: KinetixSMP-2.3.1-Paper-${{ matrix.paper }}
           path: build/libs/*.jar
           if-no-files-found: error

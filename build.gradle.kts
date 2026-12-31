@@ -1,13 +1,13 @@
 plugins { java }
 
 group = "me.kinetix"
-version = "2.3.0"
+version = "2.3.1"
 
 repositories {
-    maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://repo.papermc.io/repository/maven-releases/")
 }
 
-val paperVersion = providers.gradleProperty("paperVersion").orElse("26.2-R0.1-SNAPSHOT")
+val paperVersion = providers.gradleProperty("paperVersion").orElse("26.2.build.122-stable")
 dependencies {
     compileOnly("io.papermc.paper:paper-api:${paperVersion.get()}")
 }

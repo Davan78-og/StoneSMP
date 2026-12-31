@@ -1,5 +1,5 @@
 name: KinetixSMP
-version: 2.3.0
+version: 2.3.1
 main: me.kinetix.stones.KinetixStones
 api-version: "26.2"
 description: Infinity Stones, relics, ruins, dungeons and bosses for Kinetix SMP.
