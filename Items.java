@@ -1,4 +1,4 @@
-package me.stonesmp;
+package me.kinetix.stones;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -54,12 +54,12 @@ final class Items implements Listener, CommandExecutor {
     // same order as the first five relics, so each ruin holds its own item
     enum Ruin { SHRINE, TOWER, ALTAR, FORGE, CRYPT, PRISON, ARCANE_TOWER, FORSAKEN_MINE, CURSED_CASTLE, LOST_TEMPLE, CRYSTAL_CAVERN }
 
-    private final StoneSMP plugin;
+    private final KinetixStones plugin;
     private final NamespacedKey relicKey, pickKey, frostKey;
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<UUID, Long> rooted = new HashMap<>();
 
-    Items(StoneSMP plugin) {
+    Items(KinetixStones plugin) {
         this.plugin = plugin;
         relicKey = new NamespacedKey(plugin, "relic");
         pickKey = new NamespacedKey(plugin, "pick");
@@ -225,7 +225,7 @@ final class Items implements Listener, CommandExecutor {
             p.getWorld().spawnParticle(Particle.END_ROD, p.getLocation().add(0, 1, 0), 100, 2, 1, 2, .1);
         } else if (r == Relic.GAUNTLET) {
             e.setCancelled(true);
-            StoneSMP.Stone[] all = StoneSMP.Stone.values();
+            KinetixStones.Stone[] all = KinetixStones.Stone.values();
             int pick = p.getPersistentDataContainer().getOrDefault(pickKey, PersistentDataType.INTEGER, 0);
             if (p.isSneaking()) {
                 pick = (pick + 1) % all.length;

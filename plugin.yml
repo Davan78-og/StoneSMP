@@ -1,21 +1,17 @@
-name: StoneSMP
-version: "2.0.0"
-main: me.stonesmp.StoneSMP
-api-version: "26.3"
+name: KinetixStones
+version: 2.2.0
+main: me.kinetix.stones.KinetixStones
+api-version: "26.2"
 commands:
   relic:
-    usage: "/relic <player> <cleaver|fist|ember|frostbow|cloak|gauntlet|void_reaper|worldbreaker|divine_spear|glacier_bow|shadowborn|dominion|chaos_heart|reality_core>"
-    permission: stonesmp.admin
+    usage: "/relic <player> <item>"
+    permission: kinetixstones.admin
   ruin:
     usage: "/ruin <shrine|tower|altar|forge|crypt|prison|arcane_tower|forsaken_mine|cursed_castle|lost_temple|crystal_cavern>"
-    permission: stonesmp.admin
-  dungeon:
-    description: Build, locate or unlock one of the six unique dungeons
-    usage: "/dungeon <key|build|locate> [butcher|giant|knight|witch|phantom|god]"
-    permission: stonesmp.admin
+    permission: kinetixstones.admin
   stone:
-    description: Set or clear a player's stone
     usage: "/stone <player> <space|time|power|mind|reality|soul|none|spin>"
-    permission: stonesmp.admin
+    permission: kinetixstones.admin
 permissions:
-  stonesmp.admin: { default: op }
+  kinetixstones.admin:
+    default: op
